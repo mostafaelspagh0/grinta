@@ -1,0 +1,13 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: grit
+      POSTGRES_PASSWORD: grit
+      POSTGRES_DB: grit
+    ports:
+      - "5435:5432"
+    volumes:
+      - grit_pgdata:/var/lib/postgresql/data
+volumes:
+  grit_pgdata:
