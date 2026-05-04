@@ -49,3 +49,7 @@ class ResetPasswordRequest(BaseModel):
 
 class ForgotPasswordResponse(BaseModel):
     debug_reset_token: str
+
+
+class OAuthLoginRequest(BaseModel):
+    id_token: str

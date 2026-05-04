@@ -3,10 +3,24 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import schemas, service
 from app.auth.models import User
+from app.auth.verifiers import TokenInvalid, Verifier
+from app.auth.verifiers.apple import AppleVerifier
+from app.auth.verifiers.google import GoogleVerifier
 from app.db import get_db
 from app.deps import current_user
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+_google_verifier: Verifier = GoogleVerifier()
+_apple_verifier: Verifier = AppleVerifier()
+
+
+def get_google_verifier() -> Verifier:
+    return _google_verifier
+
+
+def get_apple_verifier() -> Verifier:
+    return _apple_verifier
 
 
 @router.post("/signup", response_model=schemas.TokenPair, status_code=201)
@@ -52,6 +66,40 @@ async def me(user: User = Depends(current_user)):
 async def forgot_password(body: schemas.ForgotPasswordRequest, db: AsyncSession = Depends(get_db)):
     raw = await service.create_password_reset(db, body.email)
     return schemas.ForgotPasswordResponse(debug_reset_token=raw or "")
+
+
+@router.post("/oauth/google", response_model=schemas.TokenPair)
+async def oauth_google(
+    body: schemas.OAuthLoginRequest,
+    db: AsyncSession = Depends(get_db),
+    verifier: Verifier = Depends(get_google_verifier),
+):
+    try:
+        claims = await verifier.verify(body.id_token)
+    except TokenInvalid:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid google id token")
+    try:
+        _, access, refresh = await service.oauth_login(db, "google", claims)
+    except service.OAuthEmailNotVerified:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "email not verified by provider")
+    return schemas.TokenPair(access_token=access, refresh_token=refresh)
+
+
+@router.post("/oauth/apple", response_model=schemas.TokenPair)
+async def oauth_apple(
+    body: schemas.OAuthLoginRequest,
+    db: AsyncSession = Depends(get_db),
+    verifier: Verifier = Depends(get_apple_verifier),
+):
+    try:
+        claims = await verifier.verify(body.id_token)
+    except TokenInvalid:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid apple id token")
+    try:
+        _, access, refresh = await service.oauth_login(db, "apple", claims)
+    except service.OAuthEmailNotVerified:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "email not verified by provider")
+    return schemas.TokenPair(access_token=access, refresh_token=refresh)
 
 
 @router.post("/password/reset", status_code=204)

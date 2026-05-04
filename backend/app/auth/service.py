@@ -4,7 +4,8 @@ from typing import Sequence
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.models import PasswordResetToken, RefreshToken, User
+from app.auth.models import OAuthAccount, PasswordResetToken, RefreshToken, User
+from app.auth.verifiers import OAuthClaims
 from app.core.security import (
     create_access_token,
     hash_password,
@@ -32,6 +33,10 @@ class InvalidRefreshToken(AuthError):
 
 
 class InvalidResetToken(AuthError):
+    pass
+
+
+class OAuthEmailNotVerified(AuthError):
     pass
 
 
@@ -96,6 +101,43 @@ async def revoke_refresh(db: AsyncSession, raw_refresh: str) -> None:
 
 async def get_user(db: AsyncSession, user_id: uuid.UUID) -> User | None:
     return await db.get(User, user_id)
+
+
+async def oauth_login(
+    db: AsyncSession, provider: str, claims: OAuthClaims
+) -> tuple[User, str, str]:
+    acct = await db.scalar(
+        select(OAuthAccount).where(
+            OAuthAccount.provider == provider,
+            OAuthAccount.provider_subject == claims.subject,
+        )
+    )
+    user: User | None = None
+    if acct is not None:
+        user = await db.get(User, acct.user_id)
+
+    if user is None and claims.email and claims.email_verified:
+        user = await db.scalar(select(User).where(User.email == claims.email.lower()))
+
+    if user is None:
+        if not claims.email or not claims.email_verified:
+            raise OAuthEmailNotVerified()
+        user = User(
+            email=claims.email.lower(),
+            password_hash=None,
+            display_name="",
+            is_email_verified=True,
+        )
+        db.add(user)
+        await db.flush()
+
+    if acct is None:
+        db.add(OAuthAccount(user_id=user.id, provider=provider, provider_subject=claims.subject))
+
+    await db.commit()
+    await db.refresh(user)
+    access, refresh = await issue_token_pair(db, user)
+    return user, access, refresh
 
 
 async def create_password_reset(db: AsyncSession, email: str) -> str | None:
