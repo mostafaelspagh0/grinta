@@ -32,19 +32,22 @@ async def engine(postgres_url):
 
 
 @pytest_asyncio.fixture
-async def db_session(engine):
-    Session = async_sessionmaker(engine, expire_on_commit=False)
-    async with Session() as session:
-        yield session
-        await session.rollback()
+async def Session(engine):
+    return async_sessionmaker(engine, expire_on_commit=False)
 
 
 @pytest_asyncio.fixture
-async def client(db_session):
+async def client(Session, engine):
+    # Truncate all tables between tests for isolation.
+    async with engine.begin() as conn:
+        for table in reversed(Base.metadata.sorted_tables):
+            await conn.execute(table.delete())
+
     app = create_app()
 
     async def override_get_db():
-        yield db_session
+        async with Session() as session:
+            yield session
 
     app.dependency_overrides[get_db] = override_get_db
     transport = ASGITransport(app=app)
