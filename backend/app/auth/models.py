@@ -16,6 +16,8 @@ class User(Base):
     display_name: Mapped[str] = mapped_column(String(80), nullable=False, default="")
     username: Mapped[str | None] = mapped_column(String(40), unique=True, index=True)
     is_email_verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    bio: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    is_public: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

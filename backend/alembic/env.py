@@ -9,6 +9,7 @@ from alembic import context
 from app.config import get_settings
 from app.db import Base
 from app.auth import models as _auth_models  # noqa: F401  ensure metadata loaded
+from app.users import models as _users_models  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None:
