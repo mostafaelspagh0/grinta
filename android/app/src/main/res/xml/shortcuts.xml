@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- ── Static shortcuts (long-press app icon) ── -->
+    <shortcut
+        android:shortcutId="open_today"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_today_short"
+        android:shortcutLongLabel="@string/shortcut_today_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="gritflow://today" />
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="add_habit"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_add_short"
+        android:shortcutLongLabel="@string/shortcut_add_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="gritflow://habits/add" />
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+
+    <!-- ── Google Assistant App Actions ── -->
+
+    <!-- "Hey Google, check my habits in GritFlow" -->
+    <capability android:name="actions.intent.GET_THING">
+        <intent>
+            <url-template android:value="gritflow://today" />
+        </intent>
+    </capability>
+
+    <!-- "Hey Google, add a habit in GritFlow" -->
+    <capability android:name="actions.intent.CREATE_THING">
+        <intent>
+            <url-template android:value="gritflow://habits/add" />
+        </intent>
+    </capability>
+
+</shortcuts>

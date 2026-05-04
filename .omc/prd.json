@@ -1,0 +1,55 @@
+{
+  "task": "Implement all remaining screens from GritFlow design handoff",
+  "stories": [
+    {
+      "id": "US-001",
+      "title": "Onboarding Form — Steps 1–4 screen",
+      "passes": true,
+      "acceptanceCriteria": [
+        "File lib/features/onboarding/presentation/screens/onboarding_form_screen.dart exists ✅",
+        "4 steps with correct headers, progress bars, fields, and tiles ✅",
+        "Back/forward navigation preserves state ✅",
+        "Step 4 calls authNotifier.completeOnboardingForm() ✅"
+      ]
+    },
+    {
+      "id": "US-002",
+      "title": "Onboarding Tooltips — 3-step coach marks",
+      "passes": true,
+      "acceptanceCriteria": [
+        "File lib/features/onboarding/presentation/screens/onboarding_tooltips_screen.dart exists ✅",
+        "3 tips with Today preview background + dim overlay ✅",
+        "Tip navigation (next/back/skip/done) calls completeTooltips() ✅"
+      ]
+    },
+    {
+      "id": "US-003",
+      "title": "D2D Sync screens (4 screens)",
+      "passes": true,
+      "acceptanceCriteria": [
+        "File lib/features/sync/presentation/screens/sync_screen.dart exists ✅",
+        "4 internal steps: Start, Code, Transfer, Success ✅",
+        "Settings 'Device Sync' tile navigates to /sync ✅"
+      ]
+    },
+    {
+      "id": "US-004",
+      "title": "Router + AuthNotifier flow wiring",
+      "passes": true,
+      "acceptanceCriteria": [
+        "AuthNotifier has onboardingFormComplete + tooltipsComplete + their complete methods ✅",
+        "Router redirect: onboarding→auth→form→tooltips→today ✅",
+        "Routes /onboarding/form, /onboarding/tooltips, /sync all registered ✅"
+      ]
+    },
+    {
+      "id": "US-005",
+      "title": "Quality gate — analyze + tests pass",
+      "passes": true,
+      "acceptanceCriteria": [
+        "flutter analyze lib/ → 0 issues ✅",
+        "flutter test test/ → 21/21 tests pass ✅"
+      ]
+    }
+  ]
+}

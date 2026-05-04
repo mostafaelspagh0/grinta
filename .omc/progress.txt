@@ -1,0 +1,21 @@
+# Ralph Progress — GritFlow Remaining Screens
+
+## Session Start
+Task: Implement onboarding form (4 steps), onboarding tooltips, D2D sync screens, and router wiring.
+
+## Codebase Patterns Discovered
+- Fonts: GoogleFonts.manrope (headings/display), GoogleFonts.inter (body/labels)
+- Colors: context.colors.* for adaptive tokens, GritColors.primary/onPrimary/error for static
+- HabitTagColor.emerald/cobalt/violet/rose/amber/teal/slate/pink/lime/indigo for accent colors
+- AuthNotifier is a ChangeNotifier in lib/shared/providers/auth_provider.dart
+- routerProvider is a Provider<GoRouter> in lib/app/router.dart — GoRouter created once with ref.read
+- Screens use ConsumerWidget or ConsumerStatefulWidget from flutter_riverpod
+- No backend — all flows are local state only
+- Design primary: #16140F, onPrimary: #FFF, bg: #F6F4F0, surface: #FFF
+
+## Story Status
+- US-001 (Onboarding Form): PENDING
+- US-002 (Tooltips): PENDING
+- US-003 (Sync Screens): PENDING
+- US-004 (Router Wiring): PENDING
+- US-005 (Quality Gate): PENDING
